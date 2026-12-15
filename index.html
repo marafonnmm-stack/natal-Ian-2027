@@ -332,6 +332,105 @@
       color: var(--gold);
     }
 
+    /* COMUNICADO OFICIAL DA DIREÇÃO (FOTO ANIMADA + ÁUDIO ELEVENLABS) */
+    .director-card {
+      border: 2px solid var(--cyan-gamer);
+      background: linear-gradient(145deg, #0f2544, #16325b);
+    }
+
+    .director-badge {
+      display: inline-block;
+      background: rgba(0, 245, 212, 0.15);
+      color: var(--cyan-gamer);
+      border: 1px solid var(--cyan-gamer);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .director-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      background: rgba(6, 13, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 22px 18px;
+    }
+
+    .director-portrait-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 24px;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--gold), var(--cyan-gamer));
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .director-portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      display: block;
+    }
+
+    /* Efeito quando o áudio da direção está tocando */
+    .director-stage.is-speaking .director-portrait-box {
+      animation: speakingPulse 1.3s infinite ease-in-out;
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.65), 0 0 45px rgba(255, 183, 3, 0.45);
+    }
+
+    @keyframes speakingPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    .sound-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 22px;
+    }
+
+    .sound-bars span {
+      display: block;
+      width: 5px;
+      height: 6px;
+      background: var(--cyan-gamer);
+      border-radius: 999px;
+      transition: height 0.2s ease;
+    }
+
+    .director-stage.is-speaking .sound-bars span {
+      animation: eqBounce 0.6s infinite alternate ease-in-out;
+    }
+
+    .director-stage.is-speaking .sound-bars span:nth-child(2) { animation-delay: 0.15s; background: var(--gold); }
+    .director-stage.is-speaking .sound-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .director-stage.is-speaking .sound-bars span:nth-child(4) { animation-delay: 0.1s; background: var(--gold); }
+    .director-stage.is-speaking .sound-bars span:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes eqBounce {
+      from { height: 6px; }
+      to { height: 22px; }
+    }
+
+    .director-status {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      color: var(--gold-light);
+    }
+
     /* Carta da Vó */
     .letter-text {
       font-size: 1.08rem;
@@ -553,6 +652,36 @@
         </div>
       </article>
 
+      <!-- COMUNICADO OFICIAL DA DIREÇÃO (ANTES DE TODOS OS ÁUDIOS DA FAMÍLIA) -->
+      <section class="section-card director-card">
+        <span class="director-badge">📢 Comunicado Oficial • Colégio Salesiano Dom Bosco</span>
+        <div class="section-header" style="margin-bottom: 8px;">
+          <span style="font-size: 1.8rem;">🏫</span>
+          <h2>Mensagem Especial da Direção</h2>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.98rem;">
+          Aperte o play abaixo para ouvir o comunicado oficial da direção da escola sobre a sua conquista:
+        </p>
+
+        <div class="director-stage" id="director-stage">
+          <div class="director-portrait-box">
+            <img src="diretor.jpeg" alt="Direção do Colégio Salesiano Dom Bosco" />
+          </div>
+
+          <div class="sound-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="director-status" id="director-status">
+            🎙️ Direção • Colégio Salesiano Dom Bosco
+          </div>
+
+          <audio id="director-audio" controls preload="metadata" src="audio-direcao.mp3">
+            Seu navegador não suporta áudio.
+          </audio>
+        </div>
+      </section>
+
       <!-- Mural de Áudios da Família -->
       <section class="section-card">
         <div class="section-header">
@@ -560,7 +689,7 @@
           <h2>Torcida da Família — Dê o Play!</h2>
         </div>
         <p style="color: var(--text-muted); margin-bottom: 16px;">
-          Aperte o play em cada cartão para ouvir os parabéns especiais que gravaram para você:
+          Agora aperte o play em cada cartão para ouvir os parabéns da família inteira:
         </p>
 
         <div class="audio-grid">
@@ -686,6 +815,27 @@
       content.style.display = 'flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       fireConfetti();
+    }
+
+    // Anima a moldura da Direção enquanto o áudio toca
+    const dirAudio = document.getElementById('director-audio');
+    const dirStage = document.getElementById('director-stage');
+    const dirStatus = document.getElementById('director-status');
+
+    if (dirAudio) {
+      dirAudio.addEventListener('play', () => {
+        dirStage.classList.add('is-speaking');
+        dirStatus.textContent = '🔊 Transmitindo comunicado oficial...';
+      });
+      dirAudio.addEventListener('pause', () => {
+        dirStage.classList.remove('is-speaking');
+        dirStatus.textContent = '🎙️ Direção • Colégio Salesiano Dom Bosco';
+      });
+      dirAudio.addEventListener('ended', () => {
+        dirStage.classList.remove('is-speaking');
+        dirStatus.textContent = '✅ Comunicado concluído! Parabéns, Ian!';
+        fireConfetti();
+      });
     }
   </script>
 </body>
